@@ -34,6 +34,7 @@ const movies = [
 const showTimes = ["10:00 AM", "1:30 PM", "5:00 PM", "9:00 PM"];
 
 function App() {
+  const [customerName, setCustomerName] = useState("");
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [selectedTime, setSelectedTime] = useState("");
   const [selectedSeats, setSelectedSeats] = useState([]);
@@ -43,7 +44,9 @@ function App() {
 
   const toggleSeat = (seat) => {
     if (selectedSeats.includes(seat)) {
-      setSelectedSeats(selectedSeats.filter((item) => item !== seat));
+      setSelectedSeats(
+        selectedSeats.filter((selectedSeat) => selectedSeat !== seat)
+      );
     } else {
       setSelectedSeats([...selectedSeats, seat]);
     }
@@ -57,6 +60,11 @@ function App() {
   };
 
   const confirmBooking = () => {
+    if (customerName.trim() === "") {
+      alert("Please enter customer name.");
+      return;
+    }
+
     if (!selectedMovie) {
       alert("Please select a movie.");
       return;
@@ -76,19 +84,26 @@ function App() {
   };
 
   const resetBooking = () => {
+    setCustomerName("");
     setSelectedMovie(null);
     setSelectedTime("");
     setSelectedSeats([]);
     setBookingComplete(false);
   };
 
+  const totalAmount = selectedMovie
+    ? selectedSeats.length * selectedMovie.price
+    : 0;
+
   return (
     <div className="app">
+      {/* Navbar */}
       <header className="navbar">
         <div className="logo">🎬 CineBook</div>
-        <div className="nav-text">Movie Ticket Booking</div>
+        <div className="nav-text">Movie Ticket Booking System</div>
       </header>
 
+      {/* Hero */}
       <section className="hero">
         <h1>Book Your Movie Tickets</h1>
         <p>Select your favourite movie, show time and seats.</p>
@@ -96,6 +111,22 @@ function App() {
 
       {!bookingComplete ? (
         <main className="container">
+          {/* Customer Details */}
+          <section className="customer-section">
+            <h2>Customer Details</h2>
+
+            <label htmlFor="customerName">Customer Name</label>
+
+            <input
+              id="customerName"
+              type="text"
+              placeholder="Enter customer name"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+            />
+          </section>
+
+          {/* Movies */}
           <h2>Now Showing</h2>
 
           <div className="movie-grid">
@@ -110,6 +141,7 @@ function App() {
 
                 <div className="movie-info">
                   <h3>{movie.title}</h3>
+
                   <p>{movie.genre}</p>
 
                   <div className="movie-details">
@@ -117,7 +149,7 @@ function App() {
                     <span>⏱ {movie.duration}</span>
                   </div>
 
-                  <p className="price">₹{movie.price} / ticket</p>
+                  <p className="price">₹{movie.price} / Ticket</p>
 
                   <button onClick={() => selectMovie(movie)}>
                     {selectedMovie?.id === movie.id
@@ -129,10 +161,12 @@ function App() {
             ))}
           </div>
 
+          {/* Booking Section */}
           {selectedMovie && (
             <section className="booking-section">
               <h2>{selectedMovie.title}</h2>
 
+              {/* Show Time */}
               <div className="showtime-section">
                 <h3>Select Show Time</h3>
 
@@ -151,6 +185,7 @@ function App() {
                 </div>
               </div>
 
+              {/* Seat Selection */}
               <div className="seat-section">
                 <h3>Select Seats</h3>
 
@@ -178,33 +213,52 @@ function App() {
                 </div>
               </div>
 
+              {/* Booking Summary */}
               <div className="summary">
-                <h3>Booking Summary</h3>
+                <h2>Booking Summary</h2>
 
-                <p>
-                  <strong>Movie:</strong> {selectedMovie.title}
-                </p>
+                <div className="summary-row">
+                  <span>Customer Name</span>
+                  <strong>
+                    {customerName.trim() || "Not entered"}
+                  </strong>
+                </div>
 
-                <p>
-                  <strong>Show:</strong>{" "}
-                  {selectedTime || "Not selected"}
-                </p>
+                <div className="summary-row">
+                  <span>Movie</span>
+                  <strong>{selectedMovie.title}</strong>
+                </div>
 
-                <p>
-                  <strong>Seats:</strong>{" "}
-                  {selectedSeats.length > 0
-                    ? selectedSeats.join(", ")
-                    : "Not selected"}
-                </p>
+                <div className="summary-row">
+                  <span>Show Time</span>
+                  <strong>
+                    {selectedTime || "Not selected"}
+                  </strong>
+                </div>
 
-                <p>
-                  <strong>Tickets:</strong> {selectedSeats.length}
-                </p>
+                <div className="summary-row">
+                  <span>Selected Seats</span>
+                  <strong>
+                    {selectedSeats.length > 0
+                      ? selectedSeats.join(", ")
+                      : "Not selected"}
+                  </strong>
+                </div>
 
-                <h2>
-                  Total: ₹
-                  {selectedSeats.length * selectedMovie.price}
-                </h2>
+                <div className="summary-row">
+                  <span>Total Number of Seats</span>
+                  <strong>{selectedSeats.length}</strong>
+                </div>
+
+                <div className="summary-row">
+                  <span>Price Per Ticket</span>
+                  <strong>₹{selectedMovie.price}</strong>
+                </div>
+
+                <div className="total-row">
+                  <span>Total Amount</span>
+                  <strong>₹{totalAmount}</strong>
+                </div>
 
                 <button
                   className="confirm-btn"
@@ -217,37 +271,60 @@ function App() {
           )}
         </main>
       ) : (
+        /* Booking Confirmation */
         <div className="success-container">
           <div className="success-card">
             <div className="success-icon">✓</div>
 
             <h1>Booking Confirmed!</h1>
 
-            <p>Your movie tickets have been booked successfully.</p>
+            <p className="success-message">
+              Your movie tickets have been booked successfully.
+            </p>
 
             <div className="ticket">
               <h2>🎟 Movie Ticket</h2>
 
-              <p>
-                <strong>Movie:</strong> {selectedMovie.title}
-              </p>
+              <div className="ticket-row">
+                <span>Customer Name</span>
+                <strong>{customerName}</strong>
+              </div>
 
-              <p>
-                <strong>Show Time:</strong> {selectedTime}
-              </p>
+              <div className="ticket-row">
+                <span>Movie</span>
+                <strong>{selectedMovie.title}</strong>
+              </div>
 
-              <p>
-                <strong>Seats:</strong>{" "}
-                {selectedSeats.join(", ")}
-              </p>
+              <div className="ticket-row">
+                <span>Show Time</span>
+                <strong>{selectedTime}</strong>
+              </div>
 
-              <p>
-                <strong>Total Amount:</strong> ₹
-                {selectedSeats.length * selectedMovie.price}
-              </p>
+              <div className="ticket-row">
+                <span>Selected Seats</span>
+                <strong>{selectedSeats.join(", ")}</strong>
+              </div>
+
+              <div className="ticket-row">
+                <span>Total Number of Seats</span>
+                <strong>{selectedSeats.length}</strong>
+              </div>
+
+              <div className="ticket-row">
+                <span>Price Per Ticket</span>
+                <strong>₹{selectedMovie.price}</strong>
+              </div>
+
+              <div className="ticket-total">
+                <span>Total Amount</span>
+                <strong>₹{totalAmount}</strong>
+              </div>
             </div>
 
-            <button onClick={resetBooking}>
+            <button
+              className="another-btn"
+              onClick={resetBooking}
+            >
               Book Another Movie
             </button>
           </div>
